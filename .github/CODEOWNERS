@@ -1,0 +1,8 @@
+# Accepting a performance or cost trade-off is a reviewed decision.
+# With branch protection "Require review from Code Owners", a waiver, a policy
+# or a budget change cannot be merged without an owner's approval, and GitHub
+# does not let the pull request's author approve their own change.
+/perf-waivers/        @harunnkayaa
+/perf-policy.json     @harunnkayaa
+/perf-budgets.json    @harunnkayaa
+/perf-budgets.ci.json @harunnkayaa

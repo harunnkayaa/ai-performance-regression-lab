@@ -1,4 +1,5 @@
-# Manually inject one of the six regressions and watch the gate stop the pipeline.
+# Manually inject one of the six regressions and watch the gate stop the pipeline
+# (FAIL: exit 1, WARN without a waiver: exit 4).
 name: regression-demo
 
 on:
@@ -35,7 +36,7 @@ jobs:
           for attempt in 1 2 3; do
             code=0
             perflab compare --candidate-regressions "$scenario" \
-              --budgets perf-budgets.ci.json --rounds 3 --seed "$attempt" \
+              --budgets perf-budgets.ci.json --policy perf-policy.json --rounds 3 --seed "$attempt" \
               --json results/demo.json --md results/demo.md || code=$?
             [ "$code" -ne 3 ] && exit "$code"
             echo "::warning::runner too noisy to decide (attempt $attempt), re-running"

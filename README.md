@@ -37,7 +37,7 @@ Measured on a MacBook (Apple Silicon, 16 GB). The services, the mock LLM and the
 | Detect P95 latency increases ≥ 20 % | **7 / 7** runs whose measured P95 increase was ≥ 20 % (smallest caught: +15.1 %; largest missed: +18.3 %; +10 % is never caught: 0/5) |
 | Detect token increases ≥ 15 % | **10 / 10** runs with ≥ 15 % more tokens; even +8 % is caught in 5/5 runs (+3.3 %: 0/5) |
 | Telemetry overhead < 10 % | **+0.5 % P95** with 8 clients, +2.6 % with 1 client (within noise); median server time outside the model call: 1.86 → 1.74 ms (8 clients), 3.05 → 3.20 ms (1 client) |
-| CI stops the pipeline on a failed benchmark | ✅ exit code 1 fails the job; the packaging job depends on it |
+| CI stops the pipeline on a failed benchmark | ✅ FAIL (exit 1) and unwaived WARN (exit 4) fail the job; the packaging job depends on it |
 | Reproducible commands | ✅ `make experiments` and `make report` |
 
 | Scenario | Detected (8 clients) | P95 latency | Tokens / request | Model calls / request | Detected with 1 client |
@@ -70,10 +70,12 @@ flowchart LR
     A & B -. OTLP .-> T[(Jaeger / OTLP sink)]
     A & B -. /metrics .-> P[(Prometheus → Grafana)]
     A & B -->|per request: latency, Server-Timing stages, tokens, model calls| D[detector<br/>paired bootstrap + budgets]
-    D --> G{gate}
-    G -->|pass| OK[exit 0]
-    G -->|regression| FAIL[exit 1: pipeline stops]
-    G -->|host unstable| INC[exit 3: re-run]
+    D -->|what changed, how sure| POL{policy<br/>SLOs · guardrails · waivers}
+    W[(perf-waivers/*.json<br/>added by this change)] --> POL
+    POL -->|PASS| OK[exit 0]
+    POL -->|WARN: budget broken, no waiver| WARN[exit 4: merge blocked]
+    POL -->|FAIL: SLO, guardrail or waiver bound broken| FAIL[exit 1: pipeline stops]
+    POL -->|host unstable| INC[exit 3: re-run]
 ```
 
 - **Paired, interleaved measurement.** Both versions answer the same 200 questions. Blocks alternate A B / B A, so slow drift on the machine hits both versions equally. Both versions call the same mock LLM process, so the "provider" is held constant.
@@ -91,6 +93,23 @@ flowchart LR
 | Error rate / accuracy | +2 pp / −2 pp | same |
 | Block throughput spread | ≤ 10 % | ≤ 20 % |
 
+### From measurement to decision: PASS / WARN / FAIL
+
+Not every slowdown is a bug. A reranker that makes answers better may be worth +30 % P95; a blocked event loop never is. The detector only says *what changed and how sure we are*. [`policy.py`](src/perflab/bench/policy.py) decides *whether that is acceptable*, using [`perf-policy.json`](perf-policy.json):
+
+| Rule | Example | Result | Can a waiver accept it? |
+|---|---|---|---|
+| **SLO**: absolute limit on the candidate | P95 ≤ 400 ms, ≤ 1000 tokens and ≤ 1.5 model calls per request, error rate ≤ 1 %, accuracy ≥ 95 % | FAIL | never |
+| **Guardrail**: errors up or accuracy down | error rate +2 pp, accuracy −2 pp | FAIL | never |
+| **Budget**: a relative check from the table above | P95 lower bound > +10 % | WARN (blocks the merge) | yes, up to a stated bound |
+| **Waiver bound exceeded** | waiver accepts +30 % P95, the lower bound is +55 % | FAIL | no: that is the accepted trade-off *plus* something else |
+
+A **waiver** is a JSON file in [`perf-waivers/`](perf-waivers/README.md) that ships with the change. It names the metrics and the largest change it accepts, a reason, an expiry (at most 90 days), and optionally a quality gain that must be measured for it to apply. Unknown fields are rejected, so a typo cannot widen it. CI applies only the waivers that the change itself adds (`git diff base..HEAD -- perf-waivers/`), so a waiver merged last month cannot cover an unrelated regression today. [`CODEOWNERS`](.github/CODEOWNERS) owns the folder: with branch protection, the author cannot approve their own trade-off, and the folder's git history is the audit log. There is no composite score: every finding names one metric, one number and one rule.
+
+On an unstable host the timing checks are not trusted (INCONCLUSIVE), but counted metrics still are: a token SLO breach is FAIL even on a noisy runner.
+
+Re-deciding the stored scenario runs under this policy, without waivers: the three regressions that break an absolute limit are **FAIL** (duplicate call: 1171 tokens and 2 model calls per request; slow retrieval: P95 ≈ 590 ms; blocking client: P95 ≈ 2 s). The three whose damage stays inside the SLOs are **WARN** (prompt bloat +50 % tokens, strict JSON retry +10 % model calls, debug telemetry +31 % P95): each could be a deliberate choice, so a reviewer has to accept it in writing or it does not merge. All 20 A/A runs are **PASS**. Because measurement and decision are separate, a stored result can be re-decided without re-running the benchmark: `perflab decide results/latest.json --waiver perf-waivers/<id>.json`.
+
 ## The system under test
 
 - **RAG service** ([`api.py`](src/perflab/api.py)). FastAPI with one endpoint, `POST /ask`: embed → retrieve (exact cosine search over 20,000 chunks) → build prompt → generate → parse. Each response reports its token usage, its model calls and its per-stage timings, also as a standard `Server-Timing` header.
@@ -104,7 +123,15 @@ flowchart LR
 make venv                     # Python ≥ 3.11
 make test                     # unit, functional-parity and gate tests (~1.5 min)
 make bench                    # baseline vs. unchanged candidate → PASS
-make bench-scenario SCENARIO=blocking_llm_client   # → REGRESSION, exit code 1
+make bench-scenario SCENARIO=blocking_llm_client   # → FAIL (P95 SLO), exit code 1
+make bench-scenario SCENARIO=prompt_bloat          # → WARN (+50 % tokens, inside the SLO), exit code 4
+```
+
+Accept the prompt bloat with a waiver and re-decide the same run, without re-measuring:
+
+```bash
+.venv/bin/perflab decide results/prompt_bloat.json --waiver perf-waivers/<id>.json
+.venv/bin/perflab waivers     # validate every file in perf-waivers/
 ```
 
 Compare any two source trees, for example the main branch against your working copy:
@@ -136,7 +163,12 @@ make experiments && make report
 
 ## CI/CD
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the tests, then benchmarks the pull request's base commit (checked out as a `git worktree`) against the head commit. A regression fails the `perf-gate` job, and the `package` job, which depends on it, never runs. Latency budgets are wider in CI, because shared runners are noisy. Token and call budgets are not, because they do not depend on timing. Detailed latency work belongs on a controlled machine.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the tests and validates the waiver files. Then two benchmark jobs run in parallel, both through [`scripts/ci_gate.sh`](scripts/ci_gate.sh):
+
+- **`perf-gate`** compares the pull request's base commit (checked out as a `git worktree`) with the head commit, applying the waivers the pull request adds.
+- **`perf-drift`** compares the last `v*` release tag with the head commit, applying the waivers added since that release. Ten changes of +8 % each pass every per-change budget and still add up to +116 %; this job catches the sum. Cutting a new release re-baselines and retires the old waivers.
+
+FAIL (exit 1) and WARN without a waiver (exit 4) both fail the job, and the `package` job, which depends on both, never runs. INCONCLUSIVE (exit 3) is retried up to three times. Latency budgets are wider in CI, because shared runners are noisy. Token and call budgets are not, because they do not depend on timing. Detailed latency work belongs on a controlled machine.
 
 [`.github/workflows/regression-demo.yml`](.github/workflows/regression-demo.yml) is a manual workflow: pick one of the six scenarios and watch the gate block the `release` job.
 
@@ -149,10 +181,8 @@ make experiments && make report
 
 ## Roadmap: from "regression detected" to "regression accepted?"
 
-Not every slowdown is a bug. A reranker that raises accuracy from 85 % to 96 % may be worth +400 ms. The next version separates **measurement** from **policy**:
+Done: **measurement and policy are separate** (PASS / WARN / FAIL, SLOs, guardrails, scoped waivers, comparison with the last release; see [above](#from-measurement-to-decision-pass--warn--fail)). Next:
 
-- **PASS / WARN / FAIL.** Absolute SLOs and a quality floor can never be waived (FAIL). Relative regressions inside those limits are WARN, and pass only with a waiver.
-- **Scoped waivers as files in the repo** (`perf-waivers/*.json`). A waiver states which metrics and stages may get how much worse, which quality gain must be shown, and when it expires. It is approved through CODEOWNERS by someone other than the author, and git history is the audit log. A waiver for a slower `rerank` stage does not cover a blocked event loop that ships in the same pull request.
 - **Quality metrics** that are real even with a mock: retrieval recall@k, citation accuracy, format validity. Answer accuracy is tested with a paired McNemar test, and its minimum detectable effect is reported (≈ 4–5 pp at 200 questions). Real answer quality is checked by a nightly Ollama run.
 - **Three more scenarios:** an intentional quality/latency trade-off (WARN → PASS with a waiver), the same trade-off with a hidden bug (FAIL despite the waiver), and a faster but less accurate change (FAIL).
 
@@ -160,7 +190,11 @@ Not every slowdown is a bug. A reranker that raises accuracy from 85 % to 96 % m
 
 ```
 src/perflab/            service, mock LLM, telemetry, regression scenarios
-src/perflab/bench/      load generator, process orchestration, detector, CLI
+src/perflab/bench/      load generator, process orchestration, detector, policy, CLI
+perf-budgets*.json      relative budgets (WARN when broken)
+perf-policy.json        SLOs and guardrails (FAIL when broken, never waivable)
+perf-waivers/           reviewed, expiring acceptances of a budget breach
+scripts/ci_gate.sh      the CI benchmark step (base or release vs. this commit)
 experiments/            repeated experiments and the report generator
 results/                RESULTS.md, charts, every run (experiments/*.jsonl, raw/*.json.gz)
 observability/          docker-compose for Jaeger, Prometheus, Grafana (+ dashboard)

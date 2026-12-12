@@ -8,16 +8,18 @@ Host: `macOS-26.5.2-arm64-arm-64bit-Mach-O`, Python 3.13.5. Load generator, serv
 
 Candidate = baseline + one scenario. 200 questions, 2 rounds (A/B then B/A), 8 concurrent clients, repeated 5 times with fresh service processes per scenario. Changes are medians over the runs; *detected* counts runs in which the gate failed. Runs the stability check marked inconclusive are excluded and listed.
 
-| Scenario | Detected (c=8) | P95 latency | Tokens / req | Model calls / req | Checks that fired | Detected with 1 client |
-|---|---:|---:|---:|---:|---|---:|
-| `duplicate_llm_call` | 5/5 | +94.9% | +100.0% | +100.0% | `latency_p95_ms`, `llm_attempts_per_request`, `llm_calls_per_request`, `stage_p95_ms[generate]`, `tokens_per_request` | 1/1 (+95.0%) |
-| `prompt_bloat` | 5/5 | +4.7% | +49.7% | +0.0% | `tokens_per_request` | 1/1 (+6.8%) |
-| `slow_retrieval` | 4/4 (+1 inconclusive) | +198.3% | +0.0% | +0.0% | `latency_p95_ms`, `stage_p95_ms[generate]`, `stage_p95_ms[retrieve]` | 1/1 (+14.6%) |
-| `blocking_llm_client` | 5/5 | +948.8% | +0.0% | +0.0% | `latency_p95_ms` | 0/1 (-2.7%) |
-| `strict_json_retry` | 5/5 | +34.4% | +9.9% | +10.0% | `llm_calls_per_request`, `tokens_per_request` | 1/1 (+29.1%) |
-| `debug_telemetry` | 5/5 | +30.8% | +0.0% | +0.0% | `latency_p95_ms` | 0/1 (+10.8%) |
+| Scenario | Detected (c=8) | P95 latency | Tokens / req | Model calls / req | Checks that fired | Detected with 1 client | Decision (c=8, no waiver) |
+|---|---:|---:|---:|---:|---|---:|---|
+| `duplicate_llm_call` | 5/5 | +94.9% | +100.0% | +100.0% | `latency_p95_ms`, `llm_attempts_per_request`, `llm_calls_per_request`, `stage_p95_ms[generate]`, `tokens_per_request` | 1/1 (+95.0%) | FAIL 5/5 |
+| `prompt_bloat` | 5/5 | +4.7% | +49.7% | +0.0% | `tokens_per_request` | 1/1 (+6.8%) | WARN 5/5 |
+| `slow_retrieval` | 4/4 (+1 inconclusive) | +198.3% | +0.0% | +0.0% | `latency_p95_ms`, `stage_p95_ms[generate]`, `stage_p95_ms[retrieve]` | 1/1 (+14.6%) | FAIL 4/5, INCONCLUSIVE 1/5 |
+| `blocking_llm_client` | 5/5 | +948.8% | +0.0% | +0.0% | `latency_p95_ms` | 0/1 (-2.7%) | FAIL 5/5 |
+| `strict_json_retry` | 5/5 | +34.4% | +9.9% | +10.0% | `llm_calls_per_request`, `tokens_per_request` | 1/1 (+29.1%) | WARN 5/5 |
+| `debug_telemetry` | 5/5 | +30.8% | +0.0% | +0.0% | `latency_p95_ms` | 0/1 (+10.8%) | WARN 5/5 |
 
 **6 of 6 scenarios were detected in every run.**
+
+*Decision* re-applies [`perf-policy.json`](../perf-policy.json) to the same runs: FAIL = an SLO or guardrail is broken (cannot be waived); WARN = a relative budget is broken and no waiver accepts it (blocks the merge too, but a reviewed waiver can accept it).
 
 ![scenario effects](chart_scenarios.png)
 
@@ -26,6 +28,7 @@ Candidate = baseline + one scenario. 200 questions, 2 rounds (A/B then B/A), 8 c
 Two processes of the same version, 20 runs, same protocol as above.
 
 - Inconclusive (unstable host): 0 of 20
+- Decision under perf-policy.json: PASS 20/20
 - Runs with any alarm: **0 / 20**
 - P95 latency change between identical versions: median -0.5%, range -6.0% … +3.0%
 - Highest lower confidence bound of the P95 change: -2.0% (gate: CI low > +10%)

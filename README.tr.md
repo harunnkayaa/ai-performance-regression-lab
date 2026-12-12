@@ -37,7 +37,7 @@ Altı hatanın her biri tek bir ortam değişkeniyle açılır (`PERFLAB_REGRESS
 | %20 ve üzeri P95 artışlarını yakalamak | Ölçülen P95 artışı %20 ve üzeri olan koşuların **7 / 7**'si (yakalanan en küçük artış: +%15,1; kaçan en büyük artış: +%18,3; +%10 hiç yakalanmıyor: 0/5) |
 | %15 ve üzeri token artışlarını yakalamak | %15 ve üzeri token artışı olan koşuların **10 / 10**'u; +%8 bile 5/5 yakalanıyor (+%3,3: 0/5) |
 | Telemetri maliyeti %10'un altında | 8 istemcide **+%0,5 P95**, 1 istemcide +%2,6 (gürültü sınırında); model çağrısı dışındaki sunucu süresi (medyan): 1,86 → 1,74 ms (8 istemci), 3,05 → 3,20 ms (1 istemci) |
-| Benchmark başarısızsa CI pipeline'ı durdurmak | ✅ çıkış kodu 1 job'ı düşürür; paketleme job'ı ona bağlı |
+| Benchmark başarısızsa CI pipeline'ı durdurmak | ✅ FAIL (çıkış 1) ve onaysız WARN (çıkış 4) job'ı düşürür; paketleme job'ı ona bağlı |
 | Tekrarlanabilir komutlar | ✅ `make experiments` ve `make report` |
 
 | Senaryo | Yakalandı (8 istemci) | P95 gecikme | İstek başına token | İstek başına model çağrısı | Tek istemciyle yakalandı mı? |
@@ -76,10 +76,12 @@ flowchart LR
     A & B -. OTLP .-> T[(Jaeger / OTLP alıcısı)]
     A & B -. /metrics .-> P[(Prometheus → Grafana)]
     A & B -->|istek başına: gecikme, aşama süreleri, token, model çağrısı| D[dedektör<br/>eşleştirilmiş bootstrap + bütçeler]
-    D --> G{kapı}
-    G -->|geçti| OK[çıkış 0]
-    G -->|regresyon| FAIL[çıkış 1: pipeline durur]
-    G -->|ortam kararsız| INC[çıkış 3: tekrar koş]
+    D -->|ne değişti, ne kadar eminiz| POL{politika<br/>SLO · koruma · waiver}
+    W[(perf-waivers/*.json<br/>bu değişiklikle gelen)] --> POL
+    POL -->|PASS| OK[çıkış 0]
+    POL -->|WARN: bütçe aşıldı, waiver yok| WARN[çıkış 4: merge engellenir]
+    POL -->|FAIL: SLO, koruma ya da waiver sınırı aşıldı| FAIL[çıkış 1: pipeline durur]
+    POL -->|ortam kararsız| INC[çıkış 3: tekrar koş]
 ```
 
 - **Eşleştirilmiş, iç içe ölçüm.** İki sürüm de aynı 200 soruyu cevaplar. Ölçüm blokları A B / B A sırasıyla dönüşümlü koşar; böylece makinedeki yavaş değişimler iki sürümü eşit etkiler. İki sürüm de aynı mock LLM sürecini kullanır; yani "sağlayıcı" sabit tutulur, yalnızca uygulama değişir.
@@ -97,6 +99,23 @@ flowchart LR
 | Hata oranı / doğruluk | +2 puan / −2 puan | aynı |
 | Blok işlem kapasitesi oynaması | ≤ %10 | ≤ %20 |
 
+### Ölçümden karara: PASS / WARN / FAIL
+
+Her yavaşlama bir hata değildir. Cevapları iyileştiren bir reranker +%30 P95'e değebilir; event loop'u kilitleyen bir istemci ise hiçbir zaman değmez. Dedektör yalnızca *ne değişti ve ne kadar eminiz* sorusunu cevaplar. *Bu kabul edilebilir mi* sorusuna ise [`policy.py`](src/perflab/bench/policy.py), [`perf-policy.json`](perf-policy.json) dosyasındaki kurallarla karar verir:
+
+| Kural | Örnek | Sonuç | Waiver ile kabul edilebilir mi? |
+|---|---|---|---|
+| **SLO**: adaydaki mutlak sınır | P95 ≤ 400 ms; istek başına ≤ 1000 token ve ≤ 1,5 model çağrısı; hata oranı ≤ %1; doğruluk ≥ %95 | FAIL | asla |
+| **Koruma (guardrail)**: hata artışı ya da doğruluk düşüşü | hata oranı +2 puan, doğruluk −2 puan | FAIL | asla |
+| **Bütçe**: yukarıdaki tablodaki göreli kontroller | P95 alt sınırı > +%10 | WARN (merge'ü engeller) | evet, yazılı bir sınıra kadar |
+| **Waiver sınırı aşıldı** | waiver +%30 P95 kabul ediyor, alt sınır +%55 | FAIL | hayır: bu, kabul edilen trade-off'un *üstüne* başka bir şey demek |
+
+**Waiver**, değişiklikle birlikte gelen ve [`perf-waivers/`](perf-waivers/README.md) klasöründe duran bir JSON dosyasıdır. Hangi metriklerin en fazla ne kadar kötüleşebileceğini, gerekçeyi, bitiş tarihini (en fazla 90 gün) ve isteğe bağlı olarak, geçerli olması için ölçülmesi gereken kalite artışını yazar. Tanınmayan alanlar reddedilir; böylece bir yazım hatası waiver'ın kapsamını sessizce genişletemez. CI yalnızca değişikliğin kendi eklediği waiver'ları uygular (`git diff base..HEAD -- perf-waivers/`). Yani geçen ay merge edilmiş bir waiver, bugün gelen alakasız bir regresyonu örtemez. Klasörün sahibi [`CODEOWNERS`](.github/CODEOWNERS)'tır: branch protection açıkken yazar kendi trade-off'unu kendisi onaylayamaz ve klasörün git geçmişi denetim kaydı olur. Bileşik bir skor yoktur; her bulgu tek bir metriği, tek bir sayıyı ve tek bir kuralı adlandırır.
+
+Ortam kararsızsa zamanlama kontrollerine güvenilmez (INCONCLUSIVE), ama sayılan metrikler yine geçerlidir: gürültülü bir runner'da bile token SLO'sunun aşılması FAIL'dir.
+
+Kayıtlı senaryo koşularına bu politikayı waiver olmadan yeniden uyguladığımızda tablo şöyle çıkıyor. Mutlak bir sınırı aşan üç regresyon **FAIL**: tekrarlanan model çağrısı istek başına 1171 token ve 2 model çağrısına çıkıyor; yavaş retrieval P95'i ≈ 590 ms'ye, kilitleyen istemci ≈ 2 saniyeye taşıyor. Hasarı SLO'ların içinde kalan üç regresyon ise **WARN**: prompt şişmesi +%50 token, katı JSON tekrarı +%10 model çağrısı, debug telemetrisi +%31 P95. Bunların her biri bilinçli bir tercih olabilir; bu yüzden bir gözden geçiren yazılı olarak kabul etmedikçe merge edilemezler. 20 A/A koşusunun hepsi **PASS**. Ölçüm ve karar ayrı olduğu için kayıtlı bir sonuç benchmark tekrar koşulmadan yeniden değerlendirilebilir: `perflab decide results/latest.json --waiver perf-waivers/<id>.json`.
+
 ## Test edilen sistem
 
 - **RAG servisi** ([`api.py`](src/perflab/api.py)). FastAPI'de tek uç nokta, `POST /ask`: embed → retrieve (20.000 parça üzerinde birebir kosinüs araması) → prompt oluşturma → üretim → parse. Her cevap kendi token kullanımını, model çağrılarını ve aşama sürelerini bildirir; aşama süreleri standart `Server-Timing` başlığında da yer alır.
@@ -110,7 +129,15 @@ flowchart LR
 make venv                     # Python ≥ 3.11
 make test                     # birim, fonksiyonel eşdeğerlik ve kapı testleri (~1,5 dk)
 make bench                    # baseline vs. değişmemiş aday → PASS
-make bench-scenario SCENARIO=blocking_llm_client   # → REGRESSION, çıkış kodu 1
+make bench-scenario SCENARIO=blocking_llm_client   # → FAIL (P95 SLO'su), çıkış kodu 1
+make bench-scenario SCENARIO=prompt_bloat          # → WARN (+%50 token, SLO içinde), çıkış kodu 4
+```
+
+Prompt şişmesini bir waiver ile kabul edip aynı koşuyu, yeniden ölçmeden tekrar değerlendirmek için:
+
+```bash
+.venv/bin/perflab decide results/prompt_bloat.json --waiver perf-waivers/<id>.json
+.venv/bin/perflab waivers     # perf-waivers/ içindeki tüm dosyaları doğrula
 ```
 
 İki kaynak ağacını karşılaştırmak için, örneğin main dalını çalışma kopyanla:
@@ -142,7 +169,7 @@ make experiments && make report
 
 ## CI/CD
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) önce testleri çalıştırır. Ardından pull request'in base commit'ini bir `git worktree` olarak açar ve head commit'iyle karşılaştırır. Regresyon varsa `perf-gate` job'ı düşer ve ona bağlı `package` job'ı hiç çalışmaz. Paylaşımlı runner'lar gürültülü olduğu için CI'da gecikme bütçeleri daha geniştir. Token ve çağrı bütçeleri ise aynıdır, çünkü zamanlamaya bağlı değiller. Ayrıntılı gecikme ölçümleri kontrollü bir makinede yapılmalıdır.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) önce testleri çalıştırır ve waiver dosyalarını doğrular. Ardından iki benchmark job'ı paralel koşar; ikisi de [`scripts/ci_gate.sh`](scripts/ci_gate.sh) kullanır. **`perf-gate`**, pull request'in base commit'ini bir `git worktree` olarak açar, head commit'iyle karşılaştırır ve PR'ın eklediği waiver'ları uygular. **`perf-drift`** ise son `v*` sürüm etiketini head commit'iyle karşılaştırır ve o sürümden beri eklenen waiver'ları uygular. Bu ikinci job "kaynayan kurbağa" sorununu çözer: her biri +%8 olan on değişiklik, tek tek bütün bütçelerden geçer ama toplamda +%116 eder; bu job toplamı yakalar. Yeni bir sürüm çıkarmak referansı sıfırlar ve eski waiver'ları emekliye ayırır. FAIL (çıkış 1) ve onaysız WARN (çıkış 4) job'ı düşürür; ikisine de bağlı olan `package` job'ı hiç çalışmaz. INCONCLUSIVE (çıkış 3) üç kereye kadar yeniden denenir. Paylaşımlı runner'lar gürültülü olduğu için CI'da gecikme bütçeleri daha geniştir. Token ve çağrı bütçeleri ise aynıdır, çünkü zamanlamaya bağlı değiller. Ayrıntılı gecikme ölçümleri kontrollü bir makinede yapılmalıdır.
 
 [`.github/workflows/regression-demo.yml`](.github/workflows/regression-demo.yml) elle tetiklenen bir workflow'dur: altı senaryodan birini seçersin ve kapının `release` job'ını nasıl durdurduğunu izlersin.
 
@@ -155,10 +182,8 @@ make experiments && make report
 
 ## Yol haritası: "regresyon var"dan "bu regresyon kabul edilebilir mi?"ye
 
-Her yavaşlama bir hata değildir. Doğruluğu %85'ten %96'ya çıkaran bir reranker +400 ms'ye değebilir. Bir sonraki sürüm, **ölçümü** **karardan** ayırıyor:
+Tamamlanan: **ölçüm ve karar artık ayrı** (PASS / WARN / FAIL, SLO'lar, korumalar, kapsamı sınırlı waiver'lar, son sürümle karşılaştırma; ayrıntılar [yukarıda](#ölçümden-karara-pass--warn--fail)). Sıradakiler:
 
-- **PASS / WARN / FAIL.** Mutlak SLO'lar ve kalite tabanı hiçbir onayla aşılamaz (FAIL). Bu sınırların içinde kalan göreli gerilemeler WARN olur ve ancak onayla geçer.
-- **Repoda dosya olarak tutulan, kapsamı sınırlı onaylar** (`perf-waivers/*.json`). Onay, hangi metrik ve aşamanın ne kadar kötüleşebileceğini, hangi kalite artışının gösterilmesi gerektiğini ve onayın ne zaman sona erdiğini belirtir. CODEOWNERS üzerinden yazar dışında biri onaylar; denetim kaydı git geçmişidir. Yavaşlayan bir `rerank` aşaması için verilmiş onay, aynı PR'a gizlice girmiş bir event loop kilidini örtmez.
 - **Mock'la bile gerçek olan kalite metrikleri:** retrieval recall@k, kaynak doğruluğu, format geçerliliği. Cevap doğruluğu eşleştirilmiş McNemar testiyle karşılaştırılır ve tespit edilebilecek en küçük fark raporlanır (200 soruda ≈ 4–5 puan). Gerçek cevap kalitesi her gece Ollama ile ölçülür.
 - **Üç yeni senaryo:** kasıtlı bir kalite/gecikme trade-off'u (WARN, onayla PASS), aynı trade-off'a gizli bir hata eklenmiş hali (onaya rağmen FAIL) ve daha hızlı ama daha az doğru bir değişiklik (FAIL).
 
@@ -166,7 +191,11 @@ Her yavaşlama bir hata değildir. Doğruluğu %85'ten %96'ya çıkaran bir rera
 
 ```
 src/perflab/            servis, mock LLM, telemetri, regresyon senaryoları
-src/perflab/bench/      yük üreteci, süreç yönetimi, dedektör, CLI
+src/perflab/bench/      yük üreteci, süreç yönetimi, dedektör, politika, CLI
+perf-budgets*.json      göreli bütçeler (aşılırsa WARN)
+perf-policy.json        SLO'lar ve korumalar (aşılırsa FAIL, waiver ile aşılamaz)
+perf-waivers/           gözden geçirilmiş, süresi dolan bütçe aşımı kabulleri
+scripts/ci_gate.sh      CI benchmark adımı (base ya da sürüm vs. bu commit)
 experiments/            tekrarlı deneyler ve rapor üretici
 results/                RESULTS.md, grafikler, tüm koşular (experiments/*.jsonl, raw/*.json.gz)
 observability/          Jaeger, Prometheus, Grafana için docker-compose (+ dashboard)

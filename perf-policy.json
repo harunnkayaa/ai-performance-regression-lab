@@ -1,0 +1,13 @@
+{
+  "_comment": "What the gate accepts. SLOs are absolute limits on the candidate and can never be waived. Guardrails (error rate up, accuracy down) can never be waived. Relative budgets live in perf-budgets*.json; breaking one is WARN and needs a waiver in perf-waivers/ that ships with the change.",
+  "slo": {
+    "latency_p95_ms": {"max": 400.0},
+    "tokens_per_request": {"max": 1000.0},
+    "llm_calls_per_request": {"max": 1.5},
+    "error_rate_pct": {"max": 1.0},
+    "accuracy_pct": {"min": 95.0}
+  },
+  "non_waivable": ["error_rate_pct", "accuracy_pct"],
+  "quality_metric": "accuracy_pct",
+  "waivers": {"max_days": 90, "min_reason_chars": 20}
+}

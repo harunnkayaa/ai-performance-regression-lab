@@ -85,22 +85,53 @@ def analyse(data: dict, baseline: str, candidate: str, budgets: dict | None = No
     }
 
 
+_VERDICT = {"PASS": "✅ PASS", "WARN": "⚠️ WARN (budget exceeded: fix it or add a waiver)",
+            "FAIL": "❌ FAIL", "INCONCLUSIVE": "⏸️ INCONCLUSIVE (unstable host, re-run)"}
+_LEVEL_ICON = {"FAIL": "❌", "WARN": "⚠️", "WAIVED": "🟡", "INFO": "ℹ️"}
+
+
 def to_markdown(result: dict) -> str:
-    status = {"regression": "❌ REGRESSION", "pass": "✅ PASS",
-              "inconclusive": "⚠️ INCONCLUSIVE (unstable host, re-run)"}[result["status"]]
+    decision = result.get("decision")
+    if decision:
+        status = _VERDICT[decision["verdict"]]
+    else:
+        status = {"regression": "❌ REGRESSION", "pass": "✅ PASS",
+                  "inconclusive": "⚠️ INCONCLUSIVE (unstable host, re-run)"}[result["status"]]
     lines = [
         f"## Performance gate: {status}",
         "",
         f"`{result['baseline']}` → `{result['candidate']}` · "
         + ", ".join(f"{k}={v}" for k, v in result.get("params", {}).items()),
         "",
-        "| Metric | Baseline | Candidate | Change | CI low | Budget | Result |",
-        "|---|---:|---:|---:|---:|---|---|",
     ]
+    level = {}
+    if decision:
+        for f in decision["findings"]:
+            if f["metric"] != "-" and f["metric"] not in level:
+                level[f["metric"]] = f["level"]
+        if decision["findings"]:
+            lines += ["| Decision | Rule | Metric | Why |", "|---|---|---|---|"]
+            lines += [f"| {_LEVEL_ICON[f['level']]} {f['level']} | {f['rule']} | {f['metric']} "
+                      f"| {f['message']} |" for f in decision["findings"]]
+            lines.append("")
+        slo = decision.get("slo", {})
+        if slo:
+            by = {c["metric"]: c for c in result["checks"]}
+            cells = []
+            for m, lim in slo.items():
+                if m in by:
+                    bound = f"≤ {lim['max']:g}" if "max" in lim else f"≥ {lim['min']:g}"
+                    cells.append(f"`{m}` {by[m]['candidate']:.2f} ({bound})")
+            lines += ["SLOs (candidate, absolute): " + " · ".join(cells), ""]
+    lines += ["| Metric | Baseline | Candidate | Change | CI low | Budget | Result |",
+              "|---|---:|---:|---:|---:|---|---|"]
     for c in result["checks"]:
         change = "" if c["change_pct"] is None else f"{c['change_pct']:+.1f}%"
         low = "" if c["ci_low_pct"] is None else f"{c['ci_low_pct']:+.1f}%"
-        res = "❌" if c["regression"] else ("·" if not c["gating"] else "✅")
+        if c["metric"] in level:
+            res = _LEVEL_ICON[level[c["metric"]]]
+        else:
+            res = "❌" if c["regression"] and not decision else ("·" if not c["gating"] else "✅")
         lines.append(f"| {c['metric']} | {c['baseline']:.2f} | {c['candidate']:.2f} | {change} "
                      f"| {low} | {c['threshold'] if c['gating'] else 'info'} | {res} |")
     env = result.get("stability")

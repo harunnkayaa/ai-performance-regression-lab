@@ -21,6 +21,8 @@ jobs:
           cache: pip
       - run: pip install -e ".[dev]"
       - run: pytest
+      - name: Validate waiver files
+        run: perflab waivers
 
   perf-gate:
     name: performance & cost gate
@@ -46,34 +48,52 @@ jobs:
           if [ -z "$sha" ] || ! git cat-file -e "$sha^{commit}" 2>/dev/null; then
             sha="$(git rev-parse HEAD)"   # first push: compare the commit with itself
           fi
-          if ! git ls-tree -d "$sha" src/perflab >/dev/null 2>&1 || [ -z "$(git ls-tree -d "$sha" src/perflab)" ]; then
+          if [ -z "$(git ls-tree -d "$sha" src/perflab 2>/dev/null)" ]; then
             sha="$(git rev-parse HEAD)"
           fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          git worktree add "$RUNNER_TEMP/baseline" "$sha"
-      - name: Benchmark baseline vs. this commit
-        # exit 0 pass, 1 regression (stop the pipeline), 3 inconclusive (noisy runner: retry)
-        run: |
-          for attempt in 1 2 3; do
-            code=0
-            perflab compare \
-              --baseline-src "$RUNNER_TEMP/baseline" \
-              --budgets perf-budgets.ci.json \
-              --rounds 3 --concurrency 8 --seed "$attempt" \
-              --json results/ci.json --md results/ci.md --raw results/ci-raw.json.gz || code=$?
-            [ "$code" -ne 3 ] && exit "$code"
-            echo "::warning::runner too noisy to decide (attempt $attempt), re-running"
-          done
-          exit 3
+      - name: Benchmark the previous commit vs. this one, decide with perf-policy.json
+        # exit 0 PASS, 1 FAIL, 4 WARN without a waiver: all but 0 stop the pipeline
+        run: scripts/ci_gate.sh "${{ steps.base.outputs.sha }}" pr
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: perf-gate-report
-          path: results/ci*
+          path: results/ci-pr*
+
+  perf-drift:
+    name: drift vs. last release (boiling frog)
+    # Ten changes of +8 % each pass every per-change budget and still add up to
+    # +116 %. Comparing against the last release tag catches the sum.
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: Find the last release tag
+        id: rel
+        run: echo "tag=$(git describe --tags --abbrev=0 --match 'v*' HEAD 2>/dev/null || true)" >> "$GITHUB_OUTPUT"
+      - name: Benchmark the last release vs. this commit
+        if: steps.rel.outputs.tag != ''
+        run: scripts/ci_gate.sh "${{ steps.rel.outputs.tag }}" release
+      - if: steps.rel.outputs.tag == ''
+        run: echo "::notice::no v* release tag yet, nothing to compare against"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-drift-report
+          path: results/ci-release*
+          if-no-files-found: ignore
 
   package:
     name: build package (only after the gate passes)
-    needs: perf-gate
+    needs: [perf-gate, perf-drift]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

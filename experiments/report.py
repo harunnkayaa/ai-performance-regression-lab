@@ -17,6 +17,7 @@ import numpy as np  # noqa: E402
 
 from perflab.bench.compare import analyse, load_raw  # noqa: E402
 from perflab.bench.detector import load_budgets  # noqa: E402
+from perflab.bench.policy import decide, load_policy  # noqa: E402
 from perflab.config import REPO_ROOT, SCENARIOS  # noqa: E402
 
 EXP = REPO_ROOT / "results" / "experiments"
@@ -30,6 +31,7 @@ plt.rcParams.update({
 
 
 BUDGETS = load_budgets(REPO_ROOT / "perf-budgets.json")
+POLICY = load_policy(REPO_ROOT / "perf-policy.json")
 
 
 def load(name: str) -> list[dict]:
@@ -48,6 +50,7 @@ def load(name: str) -> list[dict]:
         names = list(raw["samples"])
         fresh = analyse(raw, names[0], names[1], BUDGETS)
         row.update({k: fresh[k] for k in ("status", "regression", "stability", "checks")})
+        row["decision"] = decide(fresh["checks"], fresh["stability"], POLICY)["verdict"]
         rows.append(row)
     return rows
 
@@ -72,6 +75,15 @@ def flagged(row: dict) -> list[str]:
     return [c["metric"] for c in row["checks"] if c["regression"]]
 
 
+def decisions(rows: list[dict]) -> str:
+    """e.g. 'FAIL 4/5, INCONCLUSIVE 1/5' under perf-policy.json (no waivers)."""
+    counts = defaultdict(int)
+    for r in rows:
+        counts[r["decision"]] += 1
+    order = ["FAIL", "WARN", "PASS", "INCONCLUSIVE"]
+    return ", ".join(f"{k} {counts[k]}/{len(rows)}" for k in order if counts[k])
+
+
 def med(xs) -> float:
     return st.median(xs) if xs else float("nan")
 
@@ -92,8 +104,8 @@ def scenarios_section(rows: list[dict]) -> list[str]:
              "8 concurrent clients, repeated 5 times with fresh service processes per scenario. "
              "Changes are medians over the runs; *detected* counts runs in which the gate failed. "
              "Runs the stability check marked inconclusive are excluded and listed.", "",
-             "| Scenario | Detected (c=8) | P95 latency | Tokens / req | Model calls / req | Checks that fired | Detected with 1 client |",
-             "|---|---:|---:|---:|---:|---|---:|"]
+             "| Scenario | Detected (c=8) | P95 latency | Tokens / req | Model calls / req | Checks that fired | Detected with 1 client | Decision (c=8, no waiver) |",
+             "|---|---:|---:|---:|---:|---|---:|---|"]
     detected_total = 0
     for name in SCENARIOS:
         r8_all, r1_all = by.get((name, 8), []), by.get((name, 1), [])
@@ -110,8 +122,11 @@ def scenarios_section(rows: list[dict]) -> list[str]:
             f"| `{name}` | {det}/{len(r8)}{f' (+{inc} inconclusive)' if inc else ''} | {fmt(med([change(r, 'latency_p95_ms') for r in r8]))} "
             f"| {fmt(med([change(r, 'tokens_per_request') for r in r8]))} "
             f"| {fmt(med([change(r, 'llm_calls_per_request') for r in r8]))} "
-            f"| {', '.join(f'`{m}`' for m in fired)} | {c1}{c1_p95} |")
-    lines += ["", f"**{detected_total} of {len(SCENARIOS)} scenarios were detected in every run.**", ""]
+            f"| {', '.join(f'`{m}`' for m in fired)} | {c1}{c1_p95} | {decisions(r8_all)} |")
+    lines += ["", f"**{detected_total} of {len(SCENARIOS)} scenarios were detected in every run.**", "",
+              "*Decision* re-applies [`perf-policy.json`](../perf-policy.json) to the same runs: "
+              "FAIL = an SLO or guardrail is broken (cannot be waived); WARN = a relative budget is "
+              "broken and no waiver accepts it (blocks the merge too, but a reviewed waiver can accept it).", ""]
     _chart_scenarios(by)
     lines += ["![scenario effects](chart_scenarios.png)", ""]
     return lines
@@ -157,6 +172,7 @@ def false_positive_section(rows: list[dict]) -> list[str]:
     lines = ["## 2. False positives: baseline vs. an identical baseline", "",
              f"Two processes of the same version, {len(all_rows)} runs, same protocol as above.", "",
              f"- Inconclusive (unstable host): {n_inconclusive(all_rows)} of {len(all_rows)}",
+             f"- Decision under perf-policy.json: {decisions(all_rows)}",
              f"- Runs with any alarm: **{len(alarms)} / {len(rows)}**"
              + (f" (metrics: {', '.join(sorted({m for r in alarms for m in flagged(r)}))})" if alarms else ""),
              f"- P95 latency change between identical versions: median {fmt(med(p95))}, "
