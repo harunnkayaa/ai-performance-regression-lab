@@ -1,0 +1,87 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: unit + functional tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: pytest
+
+  perf-gate:
+    name: performance & cost gate
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: Pick the baseline commit
+        id: base
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            sha="${{ github.event.pull_request.base.sha }}"
+          else
+            sha="${{ github.event.before }}"
+          fi
+          if [ -z "$sha" ] || ! git cat-file -e "$sha^{commit}" 2>/dev/null; then
+            sha="$(git rev-parse HEAD)"   # first push: compare the commit with itself
+          fi
+          if ! git ls-tree -d "$sha" src/perflab >/dev/null 2>&1 || [ -z "$(git ls-tree -d "$sha" src/perflab)" ]; then
+            sha="$(git rev-parse HEAD)"
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          git worktree add "$RUNNER_TEMP/baseline" "$sha"
+      - name: Benchmark baseline vs. this commit
+        # exit 0 pass, 1 regression (stop the pipeline), 3 inconclusive (noisy runner: retry)
+        run: |
+          for attempt in 1 2 3; do
+            code=0
+            perflab compare \
+              --baseline-src "$RUNNER_TEMP/baseline" \
+              --budgets perf-budgets.ci.json \
+              --rounds 3 --concurrency 8 --seed "$attempt" \
+              --json results/ci.json --md results/ci.md --raw results/ci-raw.json.gz || code=$?
+            [ "$code" -ne 3 ] && exit "$code"
+            echo "::warning::runner too noisy to decide (attempt $attempt), re-running"
+          done
+          exit 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-gate-report
+          path: results/ci*
+
+  package:
+    name: build package (only after the gate passes)
+    needs: perf-gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip wheel . --no-deps -w dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel
+          path: dist/*.whl

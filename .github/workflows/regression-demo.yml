@@ -1,0 +1,55 @@
+# Manually inject one of the six regressions and watch the gate stop the pipeline.
+name: regression-demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: Regression to inject into the candidate
+        required: true
+        default: duplicate_llm_call
+        type: choice
+        options:
+          - duplicate_llm_call
+          - prompt_bloat
+          - slow_retrieval
+          - blocking_llm_client
+          - strict_json_retry
+          - debug_telemetry
+          - none
+
+jobs:
+  perf-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: Benchmark baseline vs. candidate with "${{ inputs.scenario }}"
+        run: |
+          scenario="${{ inputs.scenario }}"
+          [ "$scenario" = "none" ] && scenario=""
+          for attempt in 1 2 3; do
+            code=0
+            perflab compare --candidate-regressions "$scenario" \
+              --budgets perf-budgets.ci.json --rounds 3 --seed "$attempt" \
+              --json results/demo.json --md results/demo.md || code=$?
+            [ "$code" -ne 3 ] && exit "$code"
+            echo "::warning::runner too noisy to decide (attempt $attempt), re-running"
+          done
+          exit 3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regression-demo-report
+          path: results/demo.*
+
+  release:
+    name: release (blocked when the gate fails)
+    needs: perf-gate
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Performance gate passed - this is where a deploy would run."

@@ -1,0 +1,32 @@
+{
+  "confidence": 0.99,
+  "bootstrap_resamples": 2000,
+  "seed": 12345,
+  "metrics": {
+    "latency_p95_ms": {
+      "tolerance_pct": 10.0
+    },
+    "stage_p95_ms": {
+      "tolerance_pct": 25.0,
+      "min_abs_ms": 2.0
+    },
+    "tokens_per_request": {
+      "tolerance_pct": 5.0
+    },
+    "llm_calls_per_request": {
+      "tolerance_pct": 5.0
+    },
+    "llm_attempts_per_request": {
+      "tolerance_pct": 10.0
+    },
+    "error_rate": {
+      "max_increase_pp": 2.0
+    },
+    "accuracy": {
+      "max_drop_pp": 2.0
+    }
+  },
+  "stability": {
+    "max_block_throughput_spread_pct": 10.0
+  }
+}

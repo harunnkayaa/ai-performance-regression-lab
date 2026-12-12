@@ -1,0 +1,200 @@
+{"id": "q000", "question": "İnsan Kaynakları biriminde çalışanların yıllık izin hakkı kaç iş günüdür?", "expected": "22 iş günü", "doc_id": "izin-000"}
+{"id": "q001", "question": "Finans biriminde çalışanların yıllık izin hakkı kaç iş günüdür?", "expected": "19 iş günü", "doc_id": "izin-001"}
+{"id": "q002", "question": "Pazarlama biriminde çalışanların yıllık izin hakkı kaç iş günüdür?", "expected": "14 iş günü", "doc_id": "izin-002"}
+{"id": "q003", "question": "Satış biriminde çalışanların yıllık izin hakkı kaç iş günüdür?", "expected": "28 iş günü", "doc_id": "izin-003"}
+{"id": "q004", "question": "Hukuk biriminde çalışanların yıllık izin hakkı kaç iş günüdür?", "expected": "26 iş günü", "doc_id": "izin-004"}
+{"id": "q005", "question": "Bilgi Teknolojileri biriminde çalışanların yıllık izin hakkı kaç iş günüdür?", "expected": "30 iş günü", "doc_id": "izin-005"}
+{"id": "q006", "question": "Lojistik biriminde çalışanların yıllık izin hakkı kaç iş günüdür?", "expected": "27 iş günü", "doc_id": "izin-006"}
+{"id": "q007", "question": "Üretim biriminde çalışanların yıllık izin hakkı kaç iş günüdür?", "expected": "23 iş günü", "doc_id": "izin-007"}
+{"id": "q008", "question": "Kalite Güvence biriminde çalışanların yıllık izin hakkı kaç iş günüdür?", "expected": "19 iş günü", "doc_id": "izin-008"}
+{"id": "q009", "question": "Ar-Ge biriminde çalışanların yıllık izin hakkı kaç iş günüdür?", "expected": "18 iş günü", "doc_id": "izin-009"}
+{"id": "q010", "question": "Müşteri Hizmetleri biriminde çalışanların yıllık izin hakkı kaç iş günüdür?", "expected": "21 iş günü", "doc_id": "izin-010"}
+{"id": "q011", "question": "Satın Alma biriminde çalışanların yıllık izin hakkı kaç iş günüdür?", "expected": "17 iş günü", "doc_id": "izin-011"}
+{"id": "q012", "question": "Kurumsal İletişim biriminde çalışanların yıllık izin hakkı kaç iş günüdür?", "expected": "27 iş günü", "doc_id": "izin-012"}
+{"id": "q013", "question": "İç Denetim biriminde çalışanların yıllık izin hakkı kaç iş günüdür?", "expected": "30 iş günü", "doc_id": "izin-013"}
+{"id": "q014", "question": "Tesis Yönetimi biriminde çalışanların yıllık izin hakkı kaç iş günüdür?", "expected": "25 iş günü", "doc_id": "izin-014"}
+{"id": "q015", "question": "Veri Bilimi biriminde çalışanların yıllık izin hakkı kaç iş günüdür?", "expected": "27 iş günü", "doc_id": "izin-015"}
+{"id": "q016", "question": "Ürün Yönetimi biriminde çalışanların yıllık izin hakkı kaç iş günüdür?", "expected": "20 iş günü", "doc_id": "izin-016"}
+{"id": "q017", "question": "Bilgi Güvenliği biriminde çalışanların yıllık izin hakkı kaç iş günüdür?", "expected": "16 iş günü", "doc_id": "izin-017"}
+{"id": "q018", "question": "Eğitim biriminde çalışanların yıllık izin hakkı kaç iş günüdür?", "expected": "22 iş günü", "doc_id": "izin-018"}
+{"id": "q019", "question": "Strateji biriminde çalışanların yıllık izin hakkı kaç iş günüdür?", "expected": "28 iş günü", "doc_id": "izin-019"}
+{"id": "q020", "question": "VPN şifresi kaç günde bir değiştirilmelidir?", "expected": "75 gün", "doc_id": "bt-guvenlik-020"}
+{"id": "q021", "question": "e-posta şifresi kaç günde bir değiştirilmelidir?", "expected": "52 gün", "doc_id": "bt-guvenlik-021"}
+{"id": "q022", "question": "ERP şifresi kaç günde bir değiştirilmelidir?", "expected": "112 gün", "doc_id": "bt-guvenlik-022"}
+{"id": "q023", "question": "CRM şifresi kaç günde bir değiştirilmelidir?", "expected": "129 gün", "doc_id": "bt-guvenlik-023"}
+{"id": "q024", "question": "muhasebe yazılımı şifresi kaç günde bir değiştirilmelidir?", "expected": "42 gün", "doc_id": "bt-guvenlik-024"}
+{"id": "q025", "question": "bordro sistemi şifresi kaç günde bir değiştirilmelidir?", "expected": "63 gün", "doc_id": "bt-guvenlik-025"}
+{"id": "q026", "question": "dosya sunucusu şifresi kaç günde bir değiştirilmelidir?", "expected": "155 gün", "doc_id": "bt-guvenlik-026"}
+{"id": "q027", "question": "kod deposu şifresi kaç günde bir değiştirilmelidir?", "expected": "98 gün", "doc_id": "bt-guvenlik-027"}
+{"id": "q028", "question": "müşteri portalı şifresi kaç günde bir değiştirilmelidir?", "expected": "37 gün", "doc_id": "bt-guvenlik-028"}
+{"id": "q029", "question": "raporlama aracı şifresi kaç günde bir değiştirilmelidir?", "expected": "121 gün", "doc_id": "bt-guvenlik-029"}
+{"id": "q030", "question": "stok yönetim sistemi şifresi kaç günde bir değiştirilmelidir?", "expected": "167 gün", "doc_id": "bt-guvenlik-030"}
+{"id": "q031", "question": "intranet şifresi kaç günde bir değiştirilmelidir?", "expected": "104 gün", "doc_id": "bt-guvenlik-031"}
+{"id": "q032", "question": "video konferans sistemi şifresi kaç günde bir değiştirilmelidir?", "expected": "39 gün", "doc_id": "bt-guvenlik-032"}
+{"id": "q033", "question": "yedekleme sunucusu şifresi kaç günde bir değiştirilmelidir?", "expected": "123 gün", "doc_id": "bt-guvenlik-033"}
+{"id": "q034", "question": "test ortamı şifresi kaç günde bir değiştirilmelidir?", "expected": "85 gün", "doc_id": "bt-guvenlik-034"}
+{"id": "q035", "question": "üretim veritabanı şifresi kaç günde bir değiştirilmelidir?", "expected": "52 gün", "doc_id": "bt-guvenlik-035"}
+{"id": "q036", "question": "insan kaynakları portalı şifresi kaç günde bir değiştirilmelidir?", "expected": "129 gün", "doc_id": "bt-guvenlik-036"}
+{"id": "q037", "question": "satın alma portalı şifresi kaç günde bir değiştirilmelidir?", "expected": "113 gün", "doc_id": "bt-guvenlik-037"}
+{"id": "q038", "question": "bulut konsolu şifresi kaç günde bir değiştirilmelidir?", "expected": "104 gün", "doc_id": "bt-guvenlik-038"}
+{"id": "q039", "question": "yazıcı sunucusu şifresi kaç günde bir değiştirilmelidir?", "expected": "131 gün", "doc_id": "bt-guvenlik-039"}
+{"id": "q040", "question": "bilgisayar alımlarında hangi tutarın üzerindeki talepler genel müdür onayı gerektirir?", "expected": "504 bin TL", "doc_id": "satin-alma-040"}
+{"id": "q041", "question": "ofis mobilyası alımlarında hangi tutarın üzerindeki talepler genel müdür onayı gerektirir?", "expected": "545 bin TL", "doc_id": "satin-alma-041"}
+{"id": "q042", "question": "yazılım lisansı alımlarında hangi tutarın üzerindeki talepler genel müdür onayı gerektirir?", "expected": "449 bin TL", "doc_id": "satin-alma-042"}
+{"id": "q043", "question": "kırtasiye alımlarında hangi tutarın üzerindeki talepler genel müdür onayı gerektirir?", "expected": "850 bin TL", "doc_id": "satin-alma-043"}
+{"id": "q044", "question": "sunucu donanımı alımlarında hangi tutarın üzerindeki talepler genel müdür onayı gerektirir?", "expected": "893 bin TL", "doc_id": "satin-alma-044"}
+{"id": "q045", "question": "danışmanlık hizmeti alımlarında hangi tutarın üzerindeki talepler genel müdür onayı gerektirir?", "expected": "866 bin TL", "doc_id": "satin-alma-045"}
+{"id": "q046", "question": "eğitim hizmeti alımlarında hangi tutarın üzerindeki talepler genel müdür onayı gerektirir?", "expected": "778 bin TL", "doc_id": "satin-alma-046"}
+{"id": "q047", "question": "araç kiralama alımlarında hangi tutarın üzerindeki talepler genel müdür onayı gerektirir?", "expected": "351 bin TL", "doc_id": "satin-alma-047"}
+{"id": "q048", "question": "temizlik malzemesi alımlarında hangi tutarın üzerindeki talepler genel müdür onayı gerektirir?", "expected": "181 bin TL", "doc_id": "satin-alma-048"}
+{"id": "q049", "question": "reklam hizmeti alımlarında hangi tutarın üzerindeki talepler genel müdür onayı gerektirir?", "expected": "501 bin TL", "doc_id": "satin-alma-049"}
+{"id": "q050", "question": "ağ ekipmanı alımlarında hangi tutarın üzerindeki talepler genel müdür onayı gerektirir?", "expected": "883 bin TL", "doc_id": "satin-alma-050"}
+{"id": "q051", "question": "telefon alımlarında hangi tutarın üzerindeki talepler genel müdür onayı gerektirir?", "expected": "30 bin TL", "doc_id": "satin-alma-051"}
+{"id": "q052", "question": "monitör alımlarında hangi tutarın üzerindeki talepler genel müdür onayı gerektirir?", "expected": "365 bin TL", "doc_id": "satin-alma-052"}
+{"id": "q053", "question": "etkinlik organizasyonu alımlarında hangi tutarın üzerindeki talepler genel müdür onayı gerektirir?", "expected": "275 bin TL", "doc_id": "satin-alma-053"}
+{"id": "q054", "question": "tercüme hizmeti alımlarında hangi tutarın üzerindeki talepler genel müdür onayı gerektirir?", "expected": "318 bin TL", "doc_id": "satin-alma-054"}
+{"id": "q055", "question": "güvenlik kamerası alımlarında hangi tutarın üzerindeki talepler genel müdür onayı gerektirir?", "expected": "456 bin TL", "doc_id": "satin-alma-055"}
+{"id": "q056", "question": "laboratuvar malzemesi alımlarında hangi tutarın üzerindeki talepler genel müdür onayı gerektirir?", "expected": "267 bin TL", "doc_id": "satin-alma-056"}
+{"id": "q057", "question": "ambalaj malzemesi alımlarında hangi tutarın üzerindeki talepler genel müdür onayı gerektirir?", "expected": "59 bin TL", "doc_id": "satin-alma-057"}
+{"id": "q058", "question": "yedek parça alımlarında hangi tutarın üzerindeki talepler genel müdür onayı gerektirir?", "expected": "578 bin TL", "doc_id": "satin-alma-058"}
+{"id": "q059", "question": "bulut hizmeti alımlarında hangi tutarın üzerindeki talepler genel müdür onayı gerektirir?", "expected": "283 bin TL", "doc_id": "satin-alma-059"}
+{"id": "q060", "question": "Atlas X1 ürünü için iade süresi kaç gündür?", "expected": "58 gün", "doc_id": "iade-060"}
+{"id": "q061", "question": "Atlas X2 ürünü için iade süresi kaç gündür?", "expected": "40 gün", "doc_id": "iade-061"}
+{"id": "q062", "question": "Boreas Pro ürünü için iade süresi kaç gündür?", "expected": "19 gün", "doc_id": "iade-062"}
+{"id": "q063", "question": "Boreas Mini ürünü için iade süresi kaç gündür?", "expected": "14 gün", "doc_id": "iade-063"}
+{"id": "q064", "question": "Ceres 300 ürünü için iade süresi kaç gündür?", "expected": "45 gün", "doc_id": "iade-064"}
+{"id": "q065", "question": "Ceres 500 ürünü için iade süresi kaç gündür?", "expected": "32 gün", "doc_id": "iade-065"}
+{"id": "q066", "question": "Delta Akıllı Saat ürünü için iade süresi kaç gündür?", "expected": "59 gün", "doc_id": "iade-066"}
+{"id": "q067", "question": "Delta Kulaklık ürünü için iade süresi kaç gündür?", "expected": "47 gün", "doc_id": "iade-067"}
+{"id": "q068", "question": "Ege Tablet ürünü için iade süresi kaç gündür?", "expected": "45 gün", "doc_id": "iade-068"}
+{"id": "q069", "question": "Ege Tablet Plus ürünü için iade süresi kaç gündür?", "expected": "37 gün", "doc_id": "iade-069"}
+{"id": "q070", "question": "Fırtına Router ürünü için iade süresi kaç gündür?", "expected": "11 gün", "doc_id": "iade-070"}
+{"id": "q071", "question": "Fırtına Mesh ürünü için iade süresi kaç gündür?", "expected": "56 gün", "doc_id": "iade-071"}
+{"id": "q072", "question": "Gök Dron ürünü için iade süresi kaç gündür?", "expected": "37 gün", "doc_id": "iade-072"}
+{"id": "q073", "question": "Gök Dron Max ürünü için iade süresi kaç gündür?", "expected": "35 gün", "doc_id": "iade-073"}
+{"id": "q074", "question": "Hazar Kamera ürünü için iade süresi kaç gündür?", "expected": "47 gün", "doc_id": "iade-074"}
+{"id": "q075", "question": "Hazar Kamera 4K ürünü için iade süresi kaç gündür?", "expected": "51 gün", "doc_id": "iade-075"}
+{"id": "q076", "question": "İnci Hoparlör ürünü için iade süresi kaç gündür?", "expected": "56 gün", "doc_id": "iade-076"}
+{"id": "q077", "question": "İnci Soundbar ürünü için iade süresi kaç gündür?", "expected": "38 gün", "doc_id": "iade-077"}
+{"id": "q078", "question": "Jale Yazıcı ürünü için iade süresi kaç gündür?", "expected": "7 gün", "doc_id": "iade-078"}
+{"id": "q079", "question": "Jale Tarayıcı ürünü için iade süresi kaç gündür?", "expected": "24 gün", "doc_id": "iade-079"}
+{"id": "q080", "question": "Atlas X1 modelinin garanti süresi ne kadardır?", "expected": "46 ay", "doc_id": "garanti-080"}
+{"id": "q081", "question": "Atlas X2 modelinin garanti süresi ne kadardır?", "expected": "54 ay", "doc_id": "garanti-081"}
+{"id": "q082", "question": "Boreas Pro modelinin garanti süresi ne kadardır?", "expected": "26 ay", "doc_id": "garanti-082"}
+{"id": "q083", "question": "Boreas Mini modelinin garanti süresi ne kadardır?", "expected": "51 ay", "doc_id": "garanti-083"}
+{"id": "q084", "question": "Ceres 300 modelinin garanti süresi ne kadardır?", "expected": "40 ay", "doc_id": "garanti-084"}
+{"id": "q085", "question": "Ceres 500 modelinin garanti süresi ne kadardır?", "expected": "26 ay", "doc_id": "garanti-085"}
+{"id": "q086", "question": "Delta Akıllı Saat modelinin garanti süresi ne kadardır?", "expected": "41 ay", "doc_id": "garanti-086"}
+{"id": "q087", "question": "Delta Kulaklık modelinin garanti süresi ne kadardır?", "expected": "35 ay", "doc_id": "garanti-087"}
+{"id": "q088", "question": "Ege Tablet modelinin garanti süresi ne kadardır?", "expected": "51 ay", "doc_id": "garanti-088"}
+{"id": "q089", "question": "Ege Tablet Plus modelinin garanti süresi ne kadardır?", "expected": "15 ay", "doc_id": "garanti-089"}
+{"id": "q090", "question": "Fırtına Router modelinin garanti süresi ne kadardır?", "expected": "49 ay", "doc_id": "garanti-090"}
+{"id": "q091", "question": "Fırtına Mesh modelinin garanti süresi ne kadardır?", "expected": "36 ay", "doc_id": "garanti-091"}
+{"id": "q092", "question": "Gök Dron modelinin garanti süresi ne kadardır?", "expected": "21 ay", "doc_id": "garanti-092"}
+{"id": "q093", "question": "Gök Dron Max modelinin garanti süresi ne kadardır?", "expected": "50 ay", "doc_id": "garanti-093"}
+{"id": "q094", "question": "Hazar Kamera modelinin garanti süresi ne kadardır?", "expected": "20 ay", "doc_id": "garanti-094"}
+{"id": "q095", "question": "Hazar Kamera 4K modelinin garanti süresi ne kadardır?", "expected": "33 ay", "doc_id": "garanti-095"}
+{"id": "q096", "question": "İnci Hoparlör modelinin garanti süresi ne kadardır?", "expected": "49 ay", "doc_id": "garanti-096"}
+{"id": "q097", "question": "İnci Soundbar modelinin garanti süresi ne kadardır?", "expected": "22 ay", "doc_id": "garanti-097"}
+{"id": "q098", "question": "Jale Yazıcı modelinin garanti süresi ne kadardır?", "expected": "29 ay", "doc_id": "garanti-098"}
+{"id": "q099", "question": "Jale Tarayıcı modelinin garanti süresi ne kadardır?", "expected": "59 ay", "doc_id": "garanti-099"}
+{"id": "q100", "question": "İstanbul şehrine yapılan iş seyahatlerinde günlük harcırah ne kadardır?", "expected": "1086 TL", "doc_id": "harcirah-100"}
+{"id": "q101", "question": "Ankara şehrine yapılan iş seyahatlerinde günlük harcırah ne kadardır?", "expected": "2211 TL", "doc_id": "harcirah-101"}
+{"id": "q102", "question": "İzmir şehrine yapılan iş seyahatlerinde günlük harcırah ne kadardır?", "expected": "1098 TL", "doc_id": "harcirah-102"}
+{"id": "q103", "question": "Bursa şehrine yapılan iş seyahatlerinde günlük harcırah ne kadardır?", "expected": "3391 TL", "doc_id": "harcirah-103"}
+{"id": "q104", "question": "Antalya şehrine yapılan iş seyahatlerinde günlük harcırah ne kadardır?", "expected": "3570 TL", "doc_id": "harcirah-104"}
+{"id": "q105", "question": "Adana şehrine yapılan iş seyahatlerinde günlük harcırah ne kadardır?", "expected": "1025 TL", "doc_id": "harcirah-105"}
+{"id": "q106", "question": "Konya şehrine yapılan iş seyahatlerinde günlük harcırah ne kadardır?", "expected": "2547 TL", "doc_id": "harcirah-106"}
+{"id": "q107", "question": "Gaziantep şehrine yapılan iş seyahatlerinde günlük harcırah ne kadardır?", "expected": "1939 TL", "doc_id": "harcirah-107"}
+{"id": "q108", "question": "Kayseri şehrine yapılan iş seyahatlerinde günlük harcırah ne kadardır?", "expected": "2470 TL", "doc_id": "harcirah-108"}
+{"id": "q109", "question": "Eskişehir şehrine yapılan iş seyahatlerinde günlük harcırah ne kadardır?", "expected": "1824 TL", "doc_id": "harcirah-109"}
+{"id": "q110", "question": "Trabzon şehrine yapılan iş seyahatlerinde günlük harcırah ne kadardır?", "expected": "994 TL", "doc_id": "harcirah-110"}
+{"id": "q111", "question": "Samsun şehrine yapılan iş seyahatlerinde günlük harcırah ne kadardır?", "expected": "4454 TL", "doc_id": "harcirah-111"}
+{"id": "q112", "question": "Diyarbakır şehrine yapılan iş seyahatlerinde günlük harcırah ne kadardır?", "expected": "3500 TL", "doc_id": "harcirah-112"}
+{"id": "q113", "question": "Erzurum şehrine yapılan iş seyahatlerinde günlük harcırah ne kadardır?", "expected": "4150 TL", "doc_id": "harcirah-113"}
+{"id": "q114", "question": "Mersin şehrine yapılan iş seyahatlerinde günlük harcırah ne kadardır?", "expected": "1446 TL", "doc_id": "harcirah-114"}
+{"id": "q115", "question": "Denizli şehrine yapılan iş seyahatlerinde günlük harcırah ne kadardır?", "expected": "1840 TL", "doc_id": "harcirah-115"}
+{"id": "q116", "question": "Sakarya şehrine yapılan iş seyahatlerinde günlük harcırah ne kadardır?", "expected": "4033 TL", "doc_id": "harcirah-116"}
+{"id": "q117", "question": "Malatya şehrine yapılan iş seyahatlerinde günlük harcırah ne kadardır?", "expected": "1092 TL", "doc_id": "harcirah-117"}
+{"id": "q118", "question": "Van şehrine yapılan iş seyahatlerinde günlük harcırah ne kadardır?", "expected": "3352 TL", "doc_id": "harcirah-118"}
+{"id": "q119", "question": "Edirne şehrine yapılan iş seyahatlerinde günlük harcırah ne kadardır?", "expected": "2501 TL", "doc_id": "harcirah-119"}
+{"id": "q120", "question": "İnsan Kaynakları birimi için kişi başı yıllık eğitim bütçesi ne kadardır?", "expected": "55 bin TL", "doc_id": "egitim-120"}
+{"id": "q121", "question": "Finans birimi için kişi başı yıllık eğitim bütçesi ne kadardır?", "expected": "54 bin TL", "doc_id": "egitim-121"}
+{"id": "q122", "question": "Pazarlama birimi için kişi başı yıllık eğitim bütçesi ne kadardır?", "expected": "70 bin TL", "doc_id": "egitim-122"}
+{"id": "q123", "question": "Satış birimi için kişi başı yıllık eğitim bütçesi ne kadardır?", "expected": "61 bin TL", "doc_id": "egitim-123"}
+{"id": "q124", "question": "Hukuk birimi için kişi başı yıllık eğitim bütçesi ne kadardır?", "expected": "32 bin TL", "doc_id": "egitim-124"}
+{"id": "q125", "question": "Bilgi Teknolojileri birimi için kişi başı yıllık eğitim bütçesi ne kadardır?", "expected": "19 bin TL", "doc_id": "egitim-125"}
+{"id": "q126", "question": "Lojistik birimi için kişi başı yıllık eğitim bütçesi ne kadardır?", "expected": "47 bin TL", "doc_id": "egitim-126"}
+{"id": "q127", "question": "Üretim birimi için kişi başı yıllık eğitim bütçesi ne kadardır?", "expected": "52 bin TL", "doc_id": "egitim-127"}
+{"id": "q128", "question": "Kalite Güvence birimi için kişi başı yıllık eğitim bütçesi ne kadardır?", "expected": "30 bin TL", "doc_id": "egitim-128"}
+{"id": "q129", "question": "Ar-Ge birimi için kişi başı yıllık eğitim bütçesi ne kadardır?", "expected": "76 bin TL", "doc_id": "egitim-129"}
+{"id": "q130", "question": "Müşteri Hizmetleri birimi için kişi başı yıllık eğitim bütçesi ne kadardır?", "expected": "41 bin TL", "doc_id": "egitim-130"}
+{"id": "q131", "question": "Satın Alma birimi için kişi başı yıllık eğitim bütçesi ne kadardır?", "expected": "70 bin TL", "doc_id": "egitim-131"}
+{"id": "q132", "question": "Kurumsal İletişim birimi için kişi başı yıllık eğitim bütçesi ne kadardır?", "expected": "75 bin TL", "doc_id": "egitim-132"}
+{"id": "q133", "question": "İç Denetim birimi için kişi başı yıllık eğitim bütçesi ne kadardır?", "expected": "80 bin TL", "doc_id": "egitim-133"}
+{"id": "q134", "question": "Tesis Yönetimi birimi için kişi başı yıllık eğitim bütçesi ne kadardır?", "expected": "50 bin TL", "doc_id": "egitim-134"}
+{"id": "q135", "question": "Veri Bilimi birimi için kişi başı yıllık eğitim bütçesi ne kadardır?", "expected": "76 bin TL", "doc_id": "egitim-135"}
+{"id": "q136", "question": "Ürün Yönetimi birimi için kişi başı yıllık eğitim bütçesi ne kadardır?", "expected": "24 bin TL", "doc_id": "egitim-136"}
+{"id": "q137", "question": "Bilgi Güvenliği birimi için kişi başı yıllık eğitim bütçesi ne kadardır?", "expected": "64 bin TL", "doc_id": "egitim-137"}
+{"id": "q138", "question": "Eğitim birimi için kişi başı yıllık eğitim bütçesi ne kadardır?", "expected": "9 bin TL", "doc_id": "egitim-138"}
+{"id": "q139", "question": "Strateji birimi için kişi başı yıllık eğitim bütçesi ne kadardır?", "expected": "14 bin TL", "doc_id": "egitim-139"}
+{"id": "q140", "question": "VPN ile ilgili kritik destek taleplerine en geç kaç dakika içinde yanıt verilir?", "expected": "44 dakika", "doc_id": "destek-sla-140"}
+{"id": "q141", "question": "e-posta ile ilgili kritik destek taleplerine en geç kaç dakika içinde yanıt verilir?", "expected": "10 dakika", "doc_id": "destek-sla-141"}
+{"id": "q142", "question": "ERP ile ilgili kritik destek taleplerine en geç kaç dakika içinde yanıt verilir?", "expected": "58 dakika", "doc_id": "destek-sla-142"}
+{"id": "q143", "question": "CRM ile ilgili kritik destek taleplerine en geç kaç dakika içinde yanıt verilir?", "expected": "136 dakika", "doc_id": "destek-sla-143"}
+{"id": "q144", "question": "muhasebe yazılımı ile ilgili kritik destek taleplerine en geç kaç dakika içinde yanıt verilir?", "expected": "38 dakika", "doc_id": "destek-sla-144"}
+{"id": "q145", "question": "bordro sistemi ile ilgili kritik destek taleplerine en geç kaç dakika içinde yanıt verilir?", "expected": "21 dakika", "doc_id": "destek-sla-145"}
+{"id": "q146", "question": "dosya sunucusu ile ilgili kritik destek taleplerine en geç kaç dakika içinde yanıt verilir?", "expected": "192 dakika", "doc_id": "destek-sla-146"}
+{"id": "q147", "question": "kod deposu ile ilgili kritik destek taleplerine en geç kaç dakika içinde yanıt verilir?", "expected": "70 dakika", "doc_id": "destek-sla-147"}
+{"id": "q148", "question": "müşteri portalı ile ilgili kritik destek taleplerine en geç kaç dakika içinde yanıt verilir?", "expected": "109 dakika", "doc_id": "destek-sla-148"}
+{"id": "q149", "question": "raporlama aracı ile ilgili kritik destek taleplerine en geç kaç dakika içinde yanıt verilir?", "expected": "110 dakika", "doc_id": "destek-sla-149"}
+{"id": "q150", "question": "stok yönetim sistemi ile ilgili kritik destek taleplerine en geç kaç dakika içinde yanıt verilir?", "expected": "232 dakika", "doc_id": "destek-sla-150"}
+{"id": "q151", "question": "intranet ile ilgili kritik destek taleplerine en geç kaç dakika içinde yanıt verilir?", "expected": "176 dakika", "doc_id": "destek-sla-151"}
+{"id": "q152", "question": "video konferans sistemi ile ilgili kritik destek taleplerine en geç kaç dakika içinde yanıt verilir?", "expected": "15 dakika", "doc_id": "destek-sla-152"}
+{"id": "q153", "question": "yedekleme sunucusu ile ilgili kritik destek taleplerine en geç kaç dakika içinde yanıt verilir?", "expected": "16 dakika", "doc_id": "destek-sla-153"}
+{"id": "q154", "question": "test ortamı ile ilgili kritik destek taleplerine en geç kaç dakika içinde yanıt verilir?", "expected": "118 dakika", "doc_id": "destek-sla-154"}
+{"id": "q155", "question": "üretim veritabanı ile ilgili kritik destek taleplerine en geç kaç dakika içinde yanıt verilir?", "expected": "210 dakika", "doc_id": "destek-sla-155"}
+{"id": "q156", "question": "insan kaynakları portalı ile ilgili kritik destek taleplerine en geç kaç dakika içinde yanıt verilir?", "expected": "131 dakika", "doc_id": "destek-sla-156"}
+{"id": "q157", "question": "satın alma portalı ile ilgili kritik destek taleplerine en geç kaç dakika içinde yanıt verilir?", "expected": "200 dakika", "doc_id": "destek-sla-157"}
+{"id": "q158", "question": "bulut konsolu ile ilgili kritik destek taleplerine en geç kaç dakika içinde yanıt verilir?", "expected": "167 dakika", "doc_id": "destek-sla-158"}
+{"id": "q159", "question": "yazıcı sunucusu ile ilgili kritik destek taleplerine en geç kaç dakika içinde yanıt verilir?", "expected": "101 dakika", "doc_id": "destek-sla-159"}
+{"id": "q160", "question": "İstanbul adreslerine standart kargo teslim süresi kaç iş günüdür?", "expected": "8 iş günü", "doc_id": "kargo-160"}
+{"id": "q161", "question": "Ankara adreslerine standart kargo teslim süresi kaç iş günüdür?", "expected": "7 iş günü", "doc_id": "kargo-161"}
+{"id": "q162", "question": "İzmir adreslerine standart kargo teslim süresi kaç iş günüdür?", "expected": "6 iş günü", "doc_id": "kargo-162"}
+{"id": "q163", "question": "Bursa adreslerine standart kargo teslim süresi kaç iş günüdür?", "expected": "5 iş günü", "doc_id": "kargo-163"}
+{"id": "q164", "question": "Antalya adreslerine standart kargo teslim süresi kaç iş günüdür?", "expected": "7 iş günü", "doc_id": "kargo-164"}
+{"id": "q165", "question": "Adana adreslerine standart kargo teslim süresi kaç iş günüdür?", "expected": "4 iş günü", "doc_id": "kargo-165"}
+{"id": "q166", "question": "Konya adreslerine standart kargo teslim süresi kaç iş günüdür?", "expected": "8 iş günü", "doc_id": "kargo-166"}
+{"id": "q167", "question": "Gaziantep adreslerine standart kargo teslim süresi kaç iş günüdür?", "expected": "1 iş günü", "doc_id": "kargo-167"}
+{"id": "q168", "question": "Kayseri adreslerine standart kargo teslim süresi kaç iş günüdür?", "expected": "6 iş günü", "doc_id": "kargo-168"}
+{"id": "q169", "question": "Eskişehir adreslerine standart kargo teslim süresi kaç iş günüdür?", "expected": "4 iş günü", "doc_id": "kargo-169"}
+{"id": "q170", "question": "Trabzon adreslerine standart kargo teslim süresi kaç iş günüdür?", "expected": "5 iş günü", "doc_id": "kargo-170"}
+{"id": "q171", "question": "Samsun adreslerine standart kargo teslim süresi kaç iş günüdür?", "expected": "8 iş günü", "doc_id": "kargo-171"}
+{"id": "q172", "question": "Diyarbakır adreslerine standart kargo teslim süresi kaç iş günüdür?", "expected": "1 iş günü", "doc_id": "kargo-172"}
+{"id": "q173", "question": "Erzurum adreslerine standart kargo teslim süresi kaç iş günüdür?", "expected": "8 iş günü", "doc_id": "kargo-173"}
+{"id": "q174", "question": "Mersin adreslerine standart kargo teslim süresi kaç iş günüdür?", "expected": "9 iş günü", "doc_id": "kargo-174"}
+{"id": "q175", "question": "Denizli adreslerine standart kargo teslim süresi kaç iş günüdür?", "expected": "2 iş günü", "doc_id": "kargo-175"}
+{"id": "q176", "question": "Sakarya adreslerine standart kargo teslim süresi kaç iş günüdür?", "expected": "3 iş günü", "doc_id": "kargo-176"}
+{"id": "q177", "question": "Malatya adreslerine standart kargo teslim süresi kaç iş günüdür?", "expected": "9 iş günü", "doc_id": "kargo-177"}
+{"id": "q178", "question": "Van adreslerine standart kargo teslim süresi kaç iş günüdür?", "expected": "1 iş günü", "doc_id": "kargo-178"}
+{"id": "q179", "question": "Edirne adreslerine standart kargo teslim süresi kaç iş günüdür?", "expected": "7 iş günü", "doc_id": "kargo-179"}
+{"id": "q180", "question": "Atlas X1 cihazının yetkili servis onarım süresi en fazla kaç iş günüdür?", "expected": "22 iş günü", "doc_id": "servis-180"}
+{"id": "q181", "question": "Atlas X2 cihazının yetkili servis onarım süresi en fazla kaç iş günüdür?", "expected": "23 iş günü", "doc_id": "servis-181"}
+{"id": "q182", "question": "Boreas Pro cihazının yetkili servis onarım süresi en fazla kaç iş günüdür?", "expected": "22 iş günü", "doc_id": "servis-182"}
+{"id": "q183", "question": "Boreas Mini cihazının yetkili servis onarım süresi en fazla kaç iş günüdür?", "expected": "24 iş günü", "doc_id": "servis-183"}
+{"id": "q184", "question": "Ceres 300 cihazının yetkili servis onarım süresi en fazla kaç iş günüdür?", "expected": "12 iş günü", "doc_id": "servis-184"}
+{"id": "q185", "question": "Ceres 500 cihazının yetkili servis onarım süresi en fazla kaç iş günüdür?", "expected": "14 iş günü", "doc_id": "servis-185"}
+{"id": "q186", "question": "Delta Akıllı Saat cihazının yetkili servis onarım süresi en fazla kaç iş günüdür?", "expected": "13 iş günü", "doc_id": "servis-186"}
+{"id": "q187", "question": "Delta Kulaklık cihazının yetkili servis onarım süresi en fazla kaç iş günüdür?", "expected": "20 iş günü", "doc_id": "servis-187"}
+{"id": "q188", "question": "Ege Tablet cihazının yetkili servis onarım süresi en fazla kaç iş günüdür?", "expected": "11 iş günü", "doc_id": "servis-188"}
+{"id": "q189", "question": "Ege Tablet Plus cihazının yetkili servis onarım süresi en fazla kaç iş günüdür?", "expected": "7 iş günü", "doc_id": "servis-189"}
+{"id": "q190", "question": "Fırtına Router cihazının yetkili servis onarım süresi en fazla kaç iş günüdür?", "expected": "3 iş günü", "doc_id": "servis-190"}
+{"id": "q191", "question": "Fırtına Mesh cihazının yetkili servis onarım süresi en fazla kaç iş günüdür?", "expected": "4 iş günü", "doc_id": "servis-191"}
+{"id": "q192", "question": "Gök Dron cihazının yetkili servis onarım süresi en fazla kaç iş günüdür?", "expected": "11 iş günü", "doc_id": "servis-192"}
+{"id": "q193", "question": "Gök Dron Max cihazının yetkili servis onarım süresi en fazla kaç iş günüdür?", "expected": "24 iş günü", "doc_id": "servis-193"}
+{"id": "q194", "question": "Hazar Kamera cihazının yetkili servis onarım süresi en fazla kaç iş günüdür?", "expected": "19 iş günü", "doc_id": "servis-194"}
+{"id": "q195", "question": "Hazar Kamera 4K cihazının yetkili servis onarım süresi en fazla kaç iş günüdür?", "expected": "20 iş günü", "doc_id": "servis-195"}
+{"id": "q196", "question": "İnci Hoparlör cihazının yetkili servis onarım süresi en fazla kaç iş günüdür?", "expected": "6 iş günü", "doc_id": "servis-196"}
+{"id": "q197", "question": "İnci Soundbar cihazının yetkili servis onarım süresi en fazla kaç iş günüdür?", "expected": "24 iş günü", "doc_id": "servis-197"}
+{"id": "q198", "question": "Jale Yazıcı cihazının yetkili servis onarım süresi en fazla kaç iş günüdür?", "expected": "13 iş günü", "doc_id": "servis-198"}
+{"id": "q199", "question": "Jale Tarayıcı cihazının yetkili servis onarım süresi en fazla kaç iş günüdür?", "expected": "6 iş günü", "doc_id": "servis-199"}
